@@ -1,51 +1,51 @@
 package org.skypro.skyshop;
 
-import org.skypro.skyshop.basket.ProductBasket;
+import org.skypro.skyshop.article.Article;
 
 import org.skypro.skyshop.product.Product;
+import org.skypro.skyshop.search.SearchEngine;
+import org.skypro.skyshop.search.Searchable;
 
+import java.util.Arrays;
 
 
 public class App {
-    public static void main (String[] args){
-        ProductBasket basket = new ProductBasket();
-        // Создаём несколько продуктов
-        Product a1 = new Product("Яблоко", 50);
-        Product a2 = new Product("Хлеб", 30);
-        Product a3 = new Product("Молоко", 80);
-        Product a4 = new Product("Яйца", 120);
-        Product a5 = new Product("Сыр", 200);
-        Product a6 = new Product("Вода", 25); // Этот не поместится
+    public static void main (String[] args) {
+        SearchEngine searchEngine = new SearchEngine(10);
 
-        System.out.println("=== Добавление продуктов в корзину ===");
-        basket.addProduct(a1);
-        basket.addProduct(a2);
-        basket.addProduct(a3);
-        basket.addProduct(a4);
-        basket.addProduct(a5);
-        System.out.println("\n=== Попытка добавить продукт в заполненную корзину ===");
-        basket.addProduct(a6);
-        System.out.println("\n=== Печать содержимого корзины ===");
-        basket.printContents();
-        System.out.println("\n=== Получение стоимости корзины ===");
-        int totalCost = basket.getTotalCost();
-        System.out.println("Общая стоимость: " + totalCost + " руб.");
-        System.out.println("\n=== Поиск товара, который есть в корзине ===");
-        boolean hasApple = basket.containsProduct("Яблоко");
-        System.out.println("Есть ли яблоко в корзине? " + hasApple);
-        System.out.println("\n=== Поиск товара, которого нет в корзине ===");
-        boolean hasWater = basket.containsProduct("Вода");
-        System.out.println("Есть ли вода в корзине? " + hasWater);
-        System.out.println("\n=== Очистка корзины ===");
-        basket.clear();
-        System.out.println("\n=== Печать содержимого пустой корзины ===");
-        basket.printContents();
-        System.out.println("\n=== Получение стоимости пустой корзины ===");
-        int emptyCost = basket.getTotalCost();
-        System.out.println("Стоимость пустой корзины: " + emptyCost + " руб.");
-        System.out.println("\n=== Поиск товара по имени в пустой корзине ===");
-        boolean hasAny = basket.containsProduct("Яблоко");
-        System.out.println("Есть ли яблоко в пустой корзине? " + hasAny);
+        searchEngine.add(new Product("Смартфон", 79990.0));
+        searchEngine.add(new Product("Ноутбук", 129990.0));
+        searchEngine.add(new Product("Планшет", 54990.0));
+        searchEngine.add(new Product("Наушники", 29990.0));
+        searchEngine.add(new Product("Кофемашина", 15990.0));
 
+
+        // Создаём статьи (Article) и добавляем их в поисковую систему
+        searchEngine.add(new Article("Обзор смартфона", "В этом обзоре мы рассмотрим основные характеристики и функции современного смартфона."));
+        searchEngine.add(new Article("Как выбрать ноутбук", "Советы по выбору ноутбука: на что обратить внимание при покупке."));
+        searchEngine.add(new Article("Преимущества планшетов", "Почему планшеты становятся всё популярнее: основные плюсы использования."));
+        searchEngine.add(new Article("Лучшие наушники 2024", "Рейтинг лучших наушников этого года: топ-5 моделей."));
+        searchEngine.add(new Article("Кофемашины для дома", "Как выбрать кофемашину для домашнего использования: рекомендации и обзоры."));
+
+        // Демонстрируем функциональность поиска с разными запросами
+        System.out.println("Поиск по запросу 'смартфон':");
+        Searchable[] results1 = searchEngine.search("смартфон");
+        System.out.println(Arrays.toString(results1));
+
+        System.out.println("\nПоиск по запросу 'ноутбук':");
+        Searchable[] results2 = searchEngine.search("ноутбук");
+        System.out.println(Arrays.toString(results2));
+
+        System.out.println("\nПоиск по запросу 'кофе':");
+        Searchable[] results3 = searchEngine.search("кофе");
+        System.out.println(Arrays.toString(results3));
+
+        System.out.println("\nПоиск по запросу 'обзор':");
+        Searchable[] results4 = searchEngine.search("обзор");
+        System.out.println(Arrays.toString(results4));
+
+        System.out.println("\nПоиск по запросу 'лучшие':");
+        Searchable[] results5 = searchEngine.search("лучшие");
+        System.out.println(Arrays.toString(results5));
     }
 }
