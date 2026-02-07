@@ -2,7 +2,10 @@ package org.skypro.skyshop;
 
 import org.skypro.skyshop.article.Article;
 
+import org.skypro.skyshop.product.DiscountedProduct;
 import org.skypro.skyshop.product.Product;
+import org.skypro.skyshop.product.SimpleProduct;
+import org.skypro.skyshop.search.BestResultNotFound;
 import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
 
@@ -10,42 +13,79 @@ import java.util.Arrays;
 
 
 public class App {
-    public static void main (String[] args) {
-        SearchEngine searchEngine = new SearchEngine(10);
+    public static void main(String[] args) throws Throwable {
+        SearchEngine searchEngine = new SearchEngine(5);
 
-        searchEngine.add(new Product("Смартфон", 79990.0));
-        searchEngine.add(new Product("Ноутбук", 129990.0));
-        searchEngine.add(new Product("Планшет", 54990.0));
-        searchEngine.add(new Product("Наушники", 29990.0));
-        searchEngine.add(new Product("Кофемашина", 15990.0));
+        // Добавляем корректные объекты
+        searchEngine.add(new Product("Смартфон Apple iPhone 15", 79990.0));
+        searchEngine.add(new Product("Ноутбук ASUS ZenBook", 129990.0));
+        searchEngine.add(new Article("Обзор iPhone 15", "Подробный разбор нового смартфона от Apple"));
 
+        System.out.println("=== Сценарий 1: Объект найден ===");
+        try {
+            Searchable result = searchEngine.findBestMatch("iPhone");
+            System.out.println("Найден: " + result.getStringRepresentation());
+        } catch (BestResultNotFound e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
 
-        // Создаём статьи (Article) и добавляем их в поисковую систему
-        searchEngine.add(new Article("Обзор смартфона", "В этом обзоре мы рассмотрим основные характеристики и функции современного смартфона."));
-        searchEngine.add(new Article("Как выбрать ноутбук", "Советы по выбору ноутбука: на что обратить внимание при покупке."));
-        searchEngine.add(new Article("Преимущества планшетов", "Почему планшеты становятся всё популярнее: основные плюсы использования."));
-        searchEngine.add(new Article("Лучшие наушники 2024", "Рейтинг лучших наушников этого года: топ-5 моделей."));
-        searchEngine.add(new Article("Кофемашины для дома", "Как выбрать кофемашину для домашнего использования: рекомендации и обзоры."));
+        System.out.println("\n=== Сценарий 2: Объект НЕ найден (исключение) ===");
+        try {
+            Searchable result = searchEngine.findBestMatch("холодильник");
+            System.out.println("Найден: " + result.getStringRepresentation());
+        } catch (BestResultNotFound e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
 
-        // Демонстрируем функциональность поиска с разными запросами
-        System.out.println("Поиск по запросу 'смартфон':");
-        Searchable[] results1 = searchEngine.search("смартфон");
-        System.out.println(Arrays.toString(results1));
+        // === Тестирование невалидных данных для Product ===
+        System.out.println("\n=== Сценарий 3: Product — имя null ===");
+        try {
+            new Product(null, 1000.0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
 
-        System.out.println("\nПоиск по запросу 'ноутбук':");
-        Searchable[] results2 = searchEngine.search("ноутбук");
-        System.out.println(Arrays.toString(results2));
+        System.out.println("\n=== Сценарий 4: Product — имя пустое (пробелы) ===");
+        try {
+            new Product("   ", 1000.0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
 
-        System.out.println("\nПоиск по запросу 'кофе':");
-        Searchable[] results3 = searchEngine.search("кофе");
-        System.out.println(Arrays.toString(results3));
+        // === Тестирование невалидных данных для SimpleProduct ===
+        System.out.println("\n=== Сценарий 5: SimpleProduct — цена ≤ 0 ===");
+        try {
+            new SimpleProduct("Бюджетный телефон", 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        } catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
 
-        System.out.println("\nПоиск по запросу 'обзор':");
-        Searchable[] results4 = searchEngine.search("обзор");
-        System.out.println(Arrays.toString(results4));
+        // === Тестирование невалидных данных для DiscountedProduct ===
+        System.out.println("\n=== Сценарий 6: DiscountedProduct — базовая цена ≤ 0 ===");
+        try {
+            new DiscountedProduct("Скидка на товар", 0.0, 10.0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
 
-        System.out.println("\nПоиск по запросу 'лучшие':");
-        Searchable[] results5 = searchEngine.search("лучшие");
-        System.out.println(Arrays.toString(results5));
+        System.out.println("\n=== Сценарий 7: DiscountedProduct — скидка < 0% ===");
+        try {
+            new DiscountedProduct("Товар", 1000.0, -5.0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
+
+        System.out.println("\n=== Сценарий 8: DiscountedProduct — скидка > 100% ===");
+        try {
+            new DiscountedProduct("Товар", 1000.0, 150.0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
     }
 }
