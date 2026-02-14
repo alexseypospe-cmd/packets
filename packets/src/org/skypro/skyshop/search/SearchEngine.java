@@ -60,7 +60,6 @@ public class SearchEngine {
             count++;
             index = indexOfSub + subLen;
         }
-
         return count;
     }
 }

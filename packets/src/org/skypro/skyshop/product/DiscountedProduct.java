@@ -3,23 +3,17 @@ package org.skypro.skyshop.product;
 public class DiscountedProduct extends Product {
     private final double discount;
 
-    public DiscountedProduct(String name, double basePrice, double discount) throws Throwable {
-        super(name, basePrice); // В Product уже есть проверка name и basePrice
+    public DiscountedProduct(String name, double basePrice, double discount)
+            throws IllegalArgumentException {
 
-        // Проверка базовой цены (дополнительная гарантия, даже если в Product есть валидация)
-        if (basePrice <= 0) {
-            throw new Throwable(
-                    "Цена товара должна быть строго больше 0. Передано: " + basePrice
-            );
-        }
+        super(name, basePrice); // Проверки name и basePrice уже в Product
 
-        // Проверка скидки
+        // Проверка скидки: от 0 до 100 включительно
         if (discount < 0 || discount > 100) {
-            throw new Throwable(
-                    "Скидка должна быть в диапазоне от 0 до 100%"
+            throw new IllegalArgumentException(
+                    "Скидка должна быть в диапазоне от 0 до 10 packed 100%. Передано: " + discount + "%"
             );
         }
-
         this.discount = discount;
     }
 
@@ -36,6 +30,6 @@ public class DiscountedProduct extends Product {
         return "DiscountedProduct: " + getName() +
                 ", Base Price: " + getPrice() +
                 ", Discount: " + discount + "%" +
-                ", Final Price: " + getFinalPrice();
+                ", Final Price: " + String.format("%.2f", getFinalPrice());
     }
 }

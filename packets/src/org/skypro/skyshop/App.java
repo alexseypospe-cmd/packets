@@ -81,6 +81,7 @@ public class App {
             System.out.println("Ошибка: " + e.getMessage());
         }
 
+
         System.out.println("\n=== Сценарий 8: DiscountedProduct — скидка > 100% ===");
         try {
             new DiscountedProduct("Товар", 1000.0, 150.0);

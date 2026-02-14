@@ -9,11 +9,24 @@ public class Product implements Searchable {
     private double price;
 
     // Основной конструктор с валидацией
-    public Product(String name, double price) throws Throwable {
-        if (name == null || name.isBlank()) {
-            throw new Throwable(
-                    "Название продукта не может быть null или пустым (включая строки из пробелов)"
-            );
+    public Product(String name, double price) {
+        if (name == null) {
+            try {
+                throw new IllegalArgumentException(
+                        "Название продукта не может быть null"
+                );
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        if (name.isBlank()) {
+            try {
+                throw new IllegalArgumentException(
+                        "Название продукта не может быть пустым или состоять только из пробелов"
+                );
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException(e);
+            }
         }
         this.name = name;
         this.price = price;
