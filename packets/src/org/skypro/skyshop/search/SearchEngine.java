@@ -1,48 +1,61 @@
 package org.skypro.skyshop.search;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class SearchEngine {
-    private final Searchable[] items;
-    private int size = 0;
+    private final List<Searchable> items;
 
     public SearchEngine(int capacity) {
-        this.items = new Searchable[capacity];
+        this.items = new ArrayList<>(capacity);
     }
 
     public boolean add(Searchable item) {
-        if (size >= items.length || item == null) {
+        if (item == null) {
             return false;
         }
-        items[size++] = item;
-        return true;
+        return items.add(item);
     }
 
-    public Searchable findBestMatch(String search) throws BestResultNotFound {
+    public List<Searchable> findAllMatches(String search) throws BestResultNotFound {
         if (search == null || search.isBlank()) {
             throw new BestResultNotFound("Поисковый запрос пуст или равен null");
         }
 
-        Searchable bestMatch = null;
+        List<Searchable> matches = new ArrayList<>();
         int maxCount = 0;
         String searchLower = search.toLowerCase();
 
-        for (int i = 0; i < size; i++) {
-            Searchable item = items[i];
-            if (item == null) continue; // Защита от null в массиве
+        // Сначала находим максимальное количество вхождений
+        for (Searchable item : items) {
+            if (item == null) continue;
 
             String term = item.getSearchTerm().toLowerCase();
             int count = countOccurrences(term, searchLower);
 
             if (count > maxCount) {
                 maxCount = count;
-                bestMatch = item;
             }
         }
 
-        if (bestMatch == null) {
+        // Если maxCount == 0, значит, совпадений нет
+        if (maxCount == 0) {
             throw new BestResultNotFound("Не найдено подходящего результата для запроса: '" + search + "'");
         }
 
-        return bestMatch;
+        // Собираем все элементы с максимальным количеством вхождений
+        for (Searchable item : items) {
+            if (item == null) continue;
+
+            String term = item.getSearchTerm().toLowerCase();
+            int count = countOccurrences(term, searchLower);
+
+            if (count == maxCount) {
+                matches.add(item);
+            }
+        }
+
+        return matches;
     }
 
     private int countOccurrences(String str, String substring) {
@@ -62,4 +75,6 @@ public class SearchEngine {
         }
         return count;
     }
+
+
 }
