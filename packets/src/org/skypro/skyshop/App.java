@@ -8,6 +8,7 @@ import org.skypro.skyshop.search.Searchable;
 import org.skypro.skyshop.basket.ProductBasket;
 
 import java.util.List;
+import java.util.TreeMap;
 
 public class App {
     public static void main(String[] args) {
@@ -75,21 +76,25 @@ public class App {
 
         System.out.println("=== Сценарий 3: Объект найден ===");
         try {
-            List<Searchable> result = searchEngine.findAllMatches("iPhone");
-            System.out.println("Найден: " + result.listIterator());
+            TreeMap<String, Searchable> resultMap = searchEngine.findAllMatchesAsSortedMap("iPhone");
+            System.out.println("Найденные объекты (отсортировано по имени):");
+            for (Searchable item : resultMap.values()) {
+                System.out.println("- " + item.getName());
+            }
         } catch (BestResultNotFound e) {
             System.out.println("Ошибка: " + e.getMessage());
         }
 
         System.out.println("\n=== Сценарий 4: Объект НЕ найден (исключение) ===");
         try {
-            List<Searchable> result = searchEngine.findAllMatches("холодильник");
-            System.out.println("Найден: " + result.listIterator());
+            TreeMap<String, Searchable> resultMap = searchEngine.findAllMatchesAsSortedMap("холодильник");
+            System.out.println("Найденные объекты:");
+            for (Searchable item : resultMap.values()) {
+                System.out.println("- " + item.getName());
+            }
         } catch (BestResultNotFound e) {
             System.out.println("Ошибка: " + e.getMessage());
         }
 
-        // Тестирование невалидных данных (остальной код без изменений)
-        // ... (остальные сценарии валидации из оригинального кода)
     }
 }

@@ -2,6 +2,7 @@ package org.skypro.skyshop.search;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeMap;
 
 public class SearchEngine {
     private final List<Searchable> items;
@@ -17,7 +18,10 @@ public class SearchEngine {
         return items.add(item);
     }
 
-    public List<Searchable> findAllMatches(String search) throws BestResultNotFound {
+    /**
+     * Модифицированный метод поиска, возвращающий отсортированную TreeMap
+     */
+    public TreeMap<String, Searchable> findAllMatchesAsSortedMap(String search) throws BestResultNotFound {
         if (search == null || search.isBlank()) {
             throw new BestResultNotFound("Поисковый запрос пуст или равен null");
         }
@@ -55,7 +59,19 @@ public class SearchEngine {
             }
         }
 
-        return matches;
+        // Создаём TreeMap и заполняем её, сортировка будет по ключу (имени) автоматически
+        TreeMap<String, Searchable> sortedResults = new TreeMap<>();
+        for (Searchable item : matches) {
+            sortedResults.put(item.getName(), item);
+        }
+
+        return sortedResults;
+    }
+
+    // Исходный метод оставлен для обратной совместимости (если нужен)
+    @Deprecated
+    public List<Searchable> findAllMatches(String search) throws BestResultNotFound {
+        return new ArrayList<>(findAllMatchesAsSortedMap(search).values());
     }
 
     private int countOccurrences(String str, String substring) {
@@ -75,6 +91,4 @@ public class SearchEngine {
         }
         return count;
     }
-
-
 }
