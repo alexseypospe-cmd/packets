@@ -3,6 +3,17 @@ package org.skypro.skyshop.search;
 public interface Searchable {
 
 
+    String getTitle();
+
+    String getText();
+
+    double getPrice();
+
+    // Методы поиска
+    boolean searchByNamePartial(String searchTerm);
+
+    boolean searchByNameExact(String searchTerm);
+
     String getSearchTerm();
 
 
@@ -15,4 +26,6 @@ public interface Searchable {
     default String getStringRepresentation() {
         return getName() + " — " + getContentType();
     }
+
+    boolean isSpecial();
 }

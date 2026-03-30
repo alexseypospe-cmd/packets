@@ -1,32 +1,24 @@
 package org.skypro.skyshop.product;
-import jdk.internal.foreign.abi.VMStorage;
+
 import org.skypro.skyshop.search.Searchable;
-
 import java.util.List;
+import java.util.Objects;
 
-public class Product implements Searchable {
+@SuppressWarnings("UnusedDeclaration")
+public abstract class Product implements Searchable {
     private final String name;
     private double price;
 
     // Основной конструктор с валидацией
-    public Product(String name, double price) {
+    @SuppressWarnings("SpellCheckingInspection")
+    protected Product(String name, double price) throws IllegalArgumentException {
         if (name == null) {
-            try {
-                throw new IllegalArgumentException(
-                        "Название продукта не может быть null"
-                );
-            } catch (IllegalArgumentException e) {
-                throw new RuntimeException(e);
-            }
+            throw new IllegalArgumentException("Название продукта не может быть null");
         }
         if (name.isBlank()) {
-            try {
-                throw new IllegalArgumentException(
-                        "Название продукта не может быть пустым или состоять только из пробелов"
-                );
-            } catch (IllegalArgumentException e) {
-                throw new RuntimeException(e);
-            }
+            throw new IllegalArgumentException(
+                    "Название продукта не может быть пустым или состоять только из пробелов"
+            );
         }
         this.name = name;
         this.price = price;
@@ -38,16 +30,35 @@ public class Product implements Searchable {
         return name;
     }
 
+    @Override
     public double getPrice() {
         return price;
     }
 
+    /**
+     * Сеттер для изменения цены продукта
+     */
+    void setPrice(double price) throws IllegalArgumentException {
+        if (price < 0) {
+            throw new IllegalArgumentException("Цена не может быть отрицательной");
+        }
+        this.price = price;
+    }
+
     // Методы поиска
+    @Override
     public boolean searchByNamePartial(String searchTerm) {
+        if (searchTerm == null || searchTerm.isBlank()) {
+            return false;
+        }
         return name.toLowerCase().contains(searchTerm.toLowerCase());
     }
 
+    @Override
     public boolean searchByNameExact(String searchTerm) {
+        if (searchTerm == null) {
+            return false;
+        }
         return name.equals(searchTerm);
     }
 
@@ -67,7 +78,7 @@ public class Product implements Searchable {
     }
 
     // Статический метод поиска продукта
-    public static Product searchProductByName(String searchTerm, List<Product> products) {
+    static Product searchProductByName(String searchTerm, List<Product> products) {
         return products.stream()
                 .filter(product ->
                         product.searchByNamePartial(searchTerm) ||
@@ -77,7 +88,21 @@ public class Product implements Searchable {
                 .orElse(null);
     }
 
+    @Override
     public boolean isSpecial() {
         return false;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Product product = (Product) obj;
+        return Objects.equals(name, product.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name);
     }
 }

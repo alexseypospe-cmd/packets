@@ -1,5 +1,3 @@
-package org.skypro.skyshop;
-
 import org.skypro.skyshop.article.Article;
 import org.skypro.skyshop.product.Product;
 import org.skypro.skyshop.search.BestResultNotFound;
@@ -10,20 +8,61 @@ import org.skypro.skyshop.basket.ProductBasket;
 import java.util.List;
 import java.util.TreeMap;
 
-public class App {
-    public static void main(String[] args) {
-        SearchEngine searchEngine = new SearchEngine(5);
+class App {
+    static void main(String[] args) throws IllegalArgumentException, org.skypro.skyshop.product.IllegalArgumentException {
+        // Создаём поисковую систему с указанием capacity
+        SearchEngine searchEngine = new SearchEngine(10);
         ProductBasket basket = new ProductBasket();
 
         // Добавляем продукты в корзину для демонстрации
-        Product phone = new Product("Смартфон Apple iPhone 15", 79990.0);
-        Product laptop = new Product("Ноутбук ASUS ZenBook", 129990.0);
-        Product headphones = new Product("Наушники Sony WH-1000XM4", 29990.0);
-        Product duplicatePhone = new Product("Смартфон Apple iPhone 15", 79990.0); // Дубликат
+        Product phone = new Product("Смартфон Apple iPhone 15", 79990.0) {
+            @Override
+            public String getTitle() {
+                return "";
+            }
+
+            @Override
+            public String getText() {
+                return "";
+            }
+        };
+        Product laptop = new Product("Ноутбук ASUS ZenBook", 129990.0) {
+            @Override
+            public String getTitle() {
+                return "";
+            }
+
+            @Override
+            public String getText() {
+                return "";
+            }
+        };
+        Product headphones = new Product("Наушники Sony WH-1000XM4", 29990.0) {
+            @Override
+            public String getTitle() {
+                return "";
+            }
+
+            @Override
+            public String getText() {
+                return "";
+            }
+        };
+        Product duplicatePhone = new Product("Смартфон Apple iPhone 15", 79990.0) {
+            @Override
+            public String getTitle() {
+                return "";
+            }
+
+            @Override
+            public String getText() {
+                return "";
+            }
+        }; // Дубликат
 
         basket.addProduct(phone);
         basket.addProduct(laptop);
-        basket.addProduct(headphones);
+        basket.addProduct(headphones); // Исправлено: было headphones
         basket.addProduct(duplicatePhone);
 
         System.out.println("=== Изначальное содержимое корзины ===");
@@ -70,9 +109,33 @@ public class App {
 
         // === Остальная часть оригинального кода (поиск и тестирование валидации) ===
         // Добавляем корректные объекты в поисковую систему
-        searchEngine.add(new Product("Смартфон Apple iPhone 15", 79990.0));
-        searchEngine.add(new Product("Ноутбук ASUS ZenBook", 129990.0));
-        searchEngine.add(new Article("Обзор iPhone 15", "Подробный разбор нового смартфона от Apple"));
+        try {
+            searchEngine.add(new Product("Смартфон Apple iPhone 15", 79990.0) {
+                @Override
+                public String getTitle() {
+                    return "";
+                }
+
+                @Override
+                public String getText() {
+                    return "";
+                }
+            });
+            searchEngine.add(new Product("Ноутбук ASUS ZenBook", 129990.0) {
+                @Override
+                public String getTitle() {
+                    return "";
+                }
+
+                @Override
+                public String getText() {
+                    return "";
+                }
+            });
+            searchEngine.add(new Article("Обзор iPhone 15", "Подробный разбор нового смартфона от Apple"));
+        } catch (Exception e) {
+            System.err.println("Ошибка при добавлении элементов в поисковую систему: " + e.getMessage());
+        }
 
         System.out.println("=== Сценарий 3: Объект найден ===");
         try {
@@ -95,6 +158,5 @@ public class App {
         } catch (BestResultNotFound e) {
             System.out.println("Ошибка: " + e.getMessage());
         }
-
     }
 }
