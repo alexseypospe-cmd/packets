@@ -1,4 +1,5 @@
 import org.skypro.skyshop.article.Article;
+import org.skypro.skyshop.product.IllegalArgumentException;
 import org.skypro.skyshop.product.Product;
 import org.skypro.skyshop.search.BestResultNotFound;
 import org.skypro.skyshop.search.SearchEngine;
@@ -6,10 +7,10 @@ import org.skypro.skyshop.search.Searchable;
 import org.skypro.skyshop.basket.ProductBasket;
 
 import java.util.List;
-import java.util.TreeMap;
+import java.util.TreeSet;
 
 class App {
-    static void main(String[] args) throws IllegalArgumentException, org.skypro.skyshop.product.IllegalArgumentException {
+    static void main(String[] args) throws IllegalArgumentException {
         // Создаём поисковую систему с указанием capacity
         SearchEngine searchEngine = new SearchEngine(10);
         ProductBasket basket = new ProductBasket();
@@ -62,7 +63,7 @@ class App {
 
         basket.addProduct(phone);
         basket.addProduct(laptop);
-        basket.addProduct(headphones); // Исправлено: было headphones
+        basket.addProduct(headphones);
         basket.addProduct(duplicatePhone);
 
         System.out.println("=== Изначальное содержимое корзины ===");
@@ -107,41 +108,22 @@ class App {
         basket.printContents();
         System.out.println();
 
-        // === Остальная часть оригинального кода (поиск и тестирование валидации) ===
-        // Добавляем корректные объекты в поисковую систему
+        // === Добавляем объекты в поисковую систему ===
         try {
-            searchEngine.add(new Product("Смартфон Apple iPhone 15", 79990.0) {
-                @Override
-                public String getTitle() {
-                    return "";
-                }
-
-                @Override
-                public String getText() {
-                    return "";
-                }
-            });
-            searchEngine.add(new Product("Ноутбук ASUS ZenBook", 129990.0) {
-                @Override
-                public String getTitle() {
-                    return "";
-                }
-
-                @Override
-                public String getText() {
-                    return "";
-                }
-            });
+            searchEngine.add(phone);
+            searchEngine.add(laptop);
+            searchEngine.add(headphones);
             searchEngine.add(new Article("Обзор iPhone 15", "Подробный разбор нового смартфона от Apple"));
+            System.out.println("Объекты успешно добавлены в поисковую систему");
         } catch (Exception e) {
             System.err.println("Ошибка при добавлении элементов в поисковую систему: " + e.getMessage());
         }
 
-        System.out.println("=== Сценарий 3: Объект найден ===");
+        System.out.println("\n=== Сценарий 3: Объект найден ===");
         try {
-            TreeMap<String, Searchable> resultMap = searchEngine.findAllMatchesAsSortedMap("iPhone");
-            System.out.println("Найденные объекты (отсортировано по имени):");
-            for (Searchable item : resultMap.values()) {
+            TreeSet<Searchable> resultSet = searchEngine.findAllMatchesAsSortedSet("iPhone");
+            System.out.println("Найденные объекты (отсортировано по длине имени, затем лексикографически):");
+            for (Searchable item : resultSet) {
                 System.out.println("- " + item.getName());
             }
         } catch (BestResultNotFound e) {
@@ -150,9 +132,9 @@ class App {
 
         System.out.println("\n=== Сценарий 4: Объект НЕ найден (исключение) ===");
         try {
-            TreeMap<String, Searchable> resultMap = searchEngine.findAllMatchesAsSortedMap("холодильник");
+            TreeSet<Searchable> resultSet = searchEngine.findAllMatchesAsSortedSet("холодильник");
             System.out.println("Найденные объекты:");
-            for (Searchable item : resultMap.values()) {
+            for (Searchable item : resultSet) {
                 System.out.println("- " + item.getName());
             }
         } catch (BestResultNotFound e) {
