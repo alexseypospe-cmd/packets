@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.TreeSet;
 
 class App {
-    static void main(String[] args) throws IllegalArgumentException {
+    static void main(String[] args) throws IllegalArgumentException, BestResultNotFound {
         // Создаём поисковую систему с указанием capacity
         SearchEngine searchEngine = new SearchEngine(10);
         ProductBasket basket = new ProductBasket();
@@ -120,25 +120,17 @@ class App {
         }
 
         System.out.println("\n=== Сценарий 3: Объект найден ===");
-        try {
-            TreeSet<Searchable> resultSet = searchEngine.findAllMatchesAsSortedSet("iPhone");
-            System.out.println("Найденные объекты (отсортировано по длине имени, затем лексикографически):");
-            for (Searchable item : resultSet) {
-                System.out.println("- " + item.getName());
-            }
-        } catch (BestResultNotFound e) {
-            System.out.println("Ошибка: " + e.getMessage());
+        TreeSet<Searchable> resultSet = searchEngine.findAllMatchesAsSortedSet("iPhone");
+        System.out.println("Найденные объекты (отсортировано по длине имени, затем лексикографически):");
+        for (Searchable item : resultSet) {
+            System.out.println("- " + item.getName());
         }
 
         System.out.println("\n=== Сценарий 4: Объект НЕ найден (исключение) ===");
-        try {
-            TreeSet<Searchable> resultSet = searchEngine.findAllMatchesAsSortedSet("холодильник");
-            System.out.println("Найденные объекты:");
-            for (Searchable item : resultSet) {
-                System.out.println("- " + item.getName());
-            }
-        } catch (BestResultNotFound e) {
-            System.out.println("Ошибка: " + e.getMessage());
+        resultSet = searchEngine.findAllMatchesAsSortedSet("холодильник");
+        System.out.println("Найденные объекты:");
+        for (Searchable item : resultSet) {
+            System.out.println("- " + item.getName());
         }
     }
 }
